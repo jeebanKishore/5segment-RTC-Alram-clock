@@ -1,0 +1,24 @@
+Reference,Value,Package / Footprint,Qty,Notes
+U1,Arduino Pro Mini (ATmega328P 5V/16MHz),Module:Arduino_Pro_Mini,1,Main MCU
+U2,ULN2003A,DIP-16 / SOIC-16,1,7-ch low-side segment sink
+U3,DS3231 + AT24C32 Module,5-pin 2.54mm header,1,I2C RTC (0x68) + EEPROM (0x57) + CR2032
+U4,TP4056 Charger + DW01A/FS8205A Protection,Micro-USB / Type-C Module,1,18650 Li-Ion charger with protection
+U5,MT3608 DC-DC Boost Converter,4-pin Module,1,Output adjusted/derated to 4.80V
+BT1,18650 Li-Ion Cell (3.7V),18650 Holder,1,Backup battery
+Q1-Q5,BC557 (PNP),TO-92,5,High-side digit switches (CA1-CA5)
+Q6-Q7,BC547 (NPN),TO-92,2,Buzzer driver (A1) & Colon LED driver (D9)
+D1-D2,1N5819 / SS14 Schottky Diode,DO-41 / SMA,2,Dual Schottky OR-ing power path
+D_COL1-D_COL2,3mm / 5mm LED,LED_D3.0mm,2,Colon LEDs in parallel (SW PWM)
+BZ1,5V Active/Passive Piezo Buzzer,12x9.5mm RM7.6,1,Alarm & UI feedback buzzer
+R_SEG1-R_SEG7,Current-limiting resistor (e.g. 220R - 330R),1/4W Axial,7,Segment current limiters
+R_DIG1-R_DIG5,1k,1/4W or 1/8W Axial,5,BC557 base resistors
+R_COL,1k,1/8W Axial,1,Q7 BC547 base resistor
+R_BUZ,1k,1/8W Axial,1,Q6 BC547 base resistor
+R_KEY_TOP,4.65k,1/8W Axial,1,Keypad ladder top pull-up to +4.8V
+R_KEY1,0.99k,1/8W Axial,1,Keypad ladder SW1 (MODE)
+R_KEY2,2.18k,1/8W Axial,1,Keypad ladder SW2 (SET)
+R_KEY3,3.87k,1/8W Axial,1,Keypad ladder SW3 (UP)
+R_KEY4,10k,1/8W Axial,1,Keypad ladder SW4 (DOWN)
+R_USB1-R_USB2,100k,1/8W Axial,2,A7 USB 5V sense voltage divider
+SW1-SW4,Tactile Push Button,6x6mm THT,4,"MODE, SET, UP, DOWN"
+DISP1,5-Digit Common-Anode 7-Segment Display,Custom / 5x 1-Digit CA,1,Multiplexed display
