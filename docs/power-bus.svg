@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 580" width="1400" height="580" font-family="Consolas, 'Courier New', monospace">
+  <defs>
+    <!-- Background grid pattern -->
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.6"/>
+    </pattern>
+    <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+    </pattern>
+
+    <!-- Reusable GND symbol -->
+    <g id="gnd">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#334155" stroke-width="2"/>
+      <line x1="-10" y1="10" x2="10" y2="10" stroke="#334155" stroke-width="2"/>
+      <line x1="-6" y1="15" x2="6" y2="15" stroke="#334155" stroke-width="1.8"/>
+      <line x1="-2" y1="20" x2="2" y2="20" stroke="#334155" stroke-width="1.5"/>
+    </g>
+
+    <!-- Junction dot -->
+    <circle id="dot" cx="0" cy="0" r="3.5" fill="#1e293b"/>
+  </defs>
+
+  <!-- Sheet Background & Border -->
+  <rect width="1400" height="580" fill="#f8fafc"/>
+  <rect x="20" y="20" width="1360" height="540" fill="url(#gridMajor)" stroke="#1e293b" stroke-width="2.5"/>
+
+  <!-- Header Banner -->
+  <rect x="20" y="20" width="1360" height="44" fill="#0f172a"/>
+  <text x="40" y="48" font-size="18" font-weight="bold" fill="#f8fafc">POWER BUS &amp; BATTERY CHARGING ARCHITECTURE (OR-ING POWER PATH)</text>
+  <text x="1360" y="47" text-anchor="end" font-size="12" fill="#94a3b8">USB 5V | TP4056 + Protection | 18650 Li-Ion | Dual Schottky OR-ing | MT3608 @ 4.8V</text>
+
+  <!-- ===================================================================== -->
+  <!-- 1. USB 5V INPUT                                                       -->
+  <!-- ===================================================================== -->
+  <g transform="translate(55, 175)">
+    <rect x="0" y="0" width="160" height="125" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <rect x="0" y="0" width="160" height="30" rx="6" fill="#dc2626"/>
+    <text x="80" y="19" text-anchor="middle" font-size="12" font-weight="bold" fill="#ffffff">USB 5V INPUT</text>
+
+    <text x="14" y="62" font-size="12" font-weight="bold" fill="#dc2626">V_USB (+5.0V)</text>
+    <text x="14" y="96" font-size="12" font-weight="bold" fill="#334155">USB GND</text>
+
+    <line x1="160" y1="58" x2="180" y2="58" stroke="#dc2626" stroke-width="2.5"/>
+    <line x1="160" y1="92" x2="180" y2="92" stroke="#334155" stroke-width="2"/>
+    <use href="#gnd" x="180" y="92"/>
+  </g>
+
+  <!-- Split node from V_USB -->
+  <line x1="235" y1="233" x2="295" y2="233" stroke="#dc2626" stroke-width="2.5"/>
+  <use href="#dot" x="295" y="233"/>
+
+  <!-- Tap to A7 USB Sense: Actual 100k / 100k 1/8W Divider -->
+  <g>
+    <use href="#dot" x="265" y="233"/>
+    <path d="M 265 233 L 265 110 L 245 110" stroke="#dc2626" stroke-width="2" fill="none"/>
+
+    <!-- R1: 100k 1/8W (High-side) -->
+    <rect x="190" y="100" width="55" height="20" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="217" y="114" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">100k</text>
+    <text x="217" y="94" text-anchor="middle" font-size="9" fill="#92400e">1/8W</text>
+
+    <!-- Center Tap -> A7 -->
+    <line x1="190" y1="110" x2="155" y2="110" stroke="#dc2626" stroke-width="2"/>
+    <use href="#dot" x="172" y="110"/>
+    <line x1="172" y1="110" x2="172" y2="90" stroke="#dc2626" stroke-width="2"/>
+    <text x="172" y="83" text-anchor="middle" font-size="10" font-weight="bold" fill="#b91c1c">TO A7 (~2.5V)</text>
+
+    <!-- R2: 100k 1/8W (Low-side) -->
+    <rect x="100" y="100" width="55" height="20" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="127" y="114" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">100k</text>
+    <text x="127" y="94" text-anchor="middle" font-size="9" fill="#92400e">1/8W</text>
+
+    <!-- GND -->
+    <line x1="100" y1="110" x2="75" y2="110" stroke="#334155" stroke-width="2"/>
+    <use href="#gnd" x="75" y="110"/>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- 2. TOP PATH: USB -> SCHOTTKY DIODE D1 -> MT3608 IN                    -->
+  <!-- ===================================================================== -->
+  <path d="M 295 233 L 295 145 L 570 145" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+
+  <!-- Schottky Diode D1 (USB OR-ing) -->
+  <g transform="translate(610, 145)">
+    <rect x="-40" y="-28" width="140" height="56" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+    <text x="30" y="-12" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">D1: SCHOTTKY</text>
+    <!-- Diode symbol -->
+    <line x1="-25" y1="6" x2="10" y2="6" stroke="#dc2626" stroke-width="2.5"/>
+    <polygon points="10,-4 10,16 32,6" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+    <!-- Schottky S-bar cathode -->
+    <path d="M 28,-4 L 32,-4 L 32,16 L 36,16" fill="none" stroke="#92400e" stroke-width="2"/>
+    <line x1="32" y1="6" x2="80" y2="6" stroke="#dc2626" stroke-width="2.5"/>
+    <text x="30" y="24" text-anchor="middle" font-size="9" fill="#78350f">1N5819 / SS14</text>
+  </g>
+  <path d="M 690 151 L 875 151 L 875 235 L 910 235" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+
+  <!-- ===================================================================== -->
+  <!-- 3. BOTTOM PATH: USB -> TP4056 + PROTECTION -> 18650 -> D2 -> MT3608   -->
+  <!-- ===================================================================== -->
+  <path d="M 295 233 L 295 315 L 340 315" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+
+  <!-- TP4056 + Protection Module -->
+  <g transform="translate(340, 265)">
+    <rect x="0" y="0" width="235" height="175" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <rect x="0" y="0" width="235" height="32" rx="6" fill="#1d4ed8"/>
+    <text x="117" y="15" text-anchor="middle" font-size="12" font-weight="bold" fill="#ffffff">U4: TP4056 CHARGER</text>
+    <text x="117" y="27" text-anchor="middle" font-size="10" fill="#dbeafe">+ DW01A / FS8205A Protection</text>
+
+    <text x="12" y="54" font-size="11" font-weight="bold" fill="#dc2626">IN+ (5V)</text>
+    <text x="12" y="84" font-size="11" font-weight="bold" fill="#334155">IN- (GND)</text>
+
+    <text x="223" y="54" text-anchor="end" font-size="11" font-weight="bold" fill="#dc2626">OUT+ (Protected)</text>
+    <text x="223" y="84" text-anchor="end" font-size="11" font-weight="bold" fill="#334155">OUT- (GND)</text>
+
+    <text x="90" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">B+</text>
+    <text x="145" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">B-</text>
+
+    <!-- IN- GND -->
+    <line x1="0" y1="80" x2="-20" y2="80" stroke="#334155" stroke-width="2"/>
+    <use href="#gnd" x="-20" y="80"/>
+
+    <!-- OUT- GND -->
+    <line x1="235" y1="80" x2="255" y2="80" stroke="#334155" stroke-width="2"/>
+    <use href="#gnd" x="255" y="80"/>
+  </g>
+
+  <!-- 18650 Li-Ion Battery below TP4056 -->
+  <g transform="translate(365, 470)">
+    <rect x="0" y="0" width="185" height="62" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+    <rect x="185" y="18" width="8" height="26" rx="2" fill="#059669"/>
+    <text x="92" y="24" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">18650 Li-Ion Cell</text>
+    <text x="92" y="42" text-anchor="middle" font-size="10" fill="#047857">3.7V Nom (3.0V - 4.2V)</text>
+  </g>
+  <!-- B+ / B- wires -->
+  <line x1="430" y1="440" x2="430" y2="470" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="485" y1="440" x2="485" y2="470" stroke="#334155" stroke-width="2.5"/>
+
+  <!-- TP4056 OUT+ -> Schottky Diode D2 -->
+  <line x1="575" y1="315" x2="610" y2="315" stroke="#dc2626" stroke-width="2.5"/>
+
+  <!-- Schottky Diode D2 (Battery OR-ing) -->
+  <g transform="translate(650, 315)">
+    <rect x="-40" y="-28" width="140" height="56" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+    <text x="30" y="-12" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">D2: SCHOTTKY</text>
+    <line x1="-25" y1="6" x2="10" y2="6" stroke="#dc2626" stroke-width="2.5"/>
+    <polygon points="10,-4 10,16 32,6" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+    <path d="M 28,-4 L 32,-4 L 32,16 L 36,16" fill="none" stroke="#92400e" stroke-width="2"/>
+    <line x1="32" y1="6" x2="80" y2="6" stroke="#dc2626" stroke-width="2.5"/>
+    <text x="30" y="24" text-anchor="middle" font-size="9" fill="#78350f">1N5819 / SS14</text>
+  </g>
+
+  <!-- D2 Cathode -> OR-ing node into MT3608 IN+ -->
+  <path d="M 730 321 L 875 321 L 875 235" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+  <use href="#dot" x="875" y="235"/>
+  <text x="810" y="222" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">OR-ED BUS</text>
+
+  <!-- ===================================================================== -->
+  <!-- 4. MT3608 BOOST CONVERTER -> CLOCK V_BUS (4.8V DERATED)               -->
+  <!-- ===================================================================== -->
+  <g transform="translate(910, 185)">
+    <rect x="0" y="0" width="220" height="145" rx="6" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="0" y="0" width="220" height="32" rx="6" fill="#7c3aed"/>
+    <text x="110" y="15" text-anchor="middle" font-size="12" font-weight="bold" fill="#ffffff">U5: MT3608 BOOST</text>
+    <text x="110" y="27" text-anchor="middle" font-size="10" fill="#ede9fe">DC-DC Step-Up Converter</text>
+
+    <text x="12" y="54" font-size="12" font-weight="bold" fill="#dc2626">VIN+</text>
+    <text x="12" y="96" font-size="12" font-weight="bold" fill="#334155">VIN-</text>
+
+    <text x="208" y="54" text-anchor="end" font-size="12" font-weight="bold" fill="#dc2626">VOUT+ (4.8V)</text>
+    <text x="208" y="96" text-anchor="end" font-size="12" font-weight="bold" fill="#334155">VOUT-</text>
+
+    <text x="110" y="130" text-anchor="middle" font-size="10" fill="#5b21b6">Potentiometer set to 4.80V</text>
+
+    <!-- VIN- GND -->
+    <line x1="0" y1="92" x2="-20" y2="92" stroke="#334155" stroke-width="2"/>
+    <use href="#gnd" x="-20" y="92"/>
+
+    <!-- VOUT- GND -->
+    <line x1="220" y1="92" x2="240" y2="92" stroke="#334155" stroke-width="2"/>
+    <use href="#gnd" x="240" y="92"/>
+  </g>
+
+  <!-- MT3608 VOUT+ -> Clock V_BUS -->
+  <line x1="1130" y1="235" x2="1185" y2="235" stroke="#dc2626" stroke-width="3"/>
+  <g transform="translate(1185, 195)">
+    <rect x="0" y="0" width="165" height="90" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+    <text x="82" y="28" text-anchor="middle" font-size="13" font-weight="bold" fill="#b91c1c">CLOCK V_BUS</text>
+    <text x="82" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">+4.8V (Derated)</text>
+    <text x="82" y="72" text-anchor="middle" font-size="10" fill="#7f1d1d">Feeds U1, U3 &amp; LEDs</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- 5. NOTES & TITLE BLOCK                                                -->
+  <!-- ===================================================================== -->
+  <g transform="translate(610, 395)">
+    <rect x="0" y="0" width="320" height="140" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="12" y="22" font-size="11" font-weight="bold" fill="#0f172a">POWER-PATH OPERATION NOTES:</text>
+    <text x="12" y="42" font-size="10" fill="#334155">1. USB Connected: D1 (~4.7V) powers MT3608</text>
+    <text x="12" y="57" font-size="10" fill="#334155">   and reverse-biases D2 (&lt;=4.2V), isolating</text>
+    <text x="12" y="72" font-size="10" fill="#334155">   battery so TP4056 terminates cleanly.</text>
+    <text x="12" y="92" font-size="10" fill="#334155">2. USB Unplugged: D2 conducts seamlessly;</text>
+    <text x="12" y="107" font-size="10" fill="#334155">   A7 drops to 0V -&gt; MCU enters PWR_DOWN.</text>
+    <text x="12" y="127" font-size="10" fill="#334155">3. 4.8V V_BUS: Derated margin, t7 PASS.</text>
+  </g>
+
+  <g transform="translate(950, 395)">
+    <rect x="0" y="0" width="400" height="140" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="35" x2="400" y2="35" stroke="#1e293b" stroke-width="1.5"/>
+    <line x1="0" y1="70" x2="400" y2="70" stroke="#1e293b" stroke-width="1.5"/>
+    <line x1="0" y1="105" x2="400" y2="105" stroke="#1e293b" stroke-width="1.5"/>
+    <line x1="240" y1="70" x2="240" y2="140" stroke="#1e293b" stroke-width="1.5"/>
+
+    <text x="12" y="23" font-size="13" font-weight="bold" fill="#0f172a">TITLE: POWER BUS &amp; CHARGER SCHEMATIC</text>
+    <text x="12" y="57" font-size="11" fill="#334155">TP4056 + Protection | 18650 | MT3608</text>
+    <text x="12" y="92" font-size="11" fill="#334155">OUTPUT: 4.8V Derated V_BUS</text>
+    <text x="252" y="92" font-size="11" fill="#334155">REV: 2.3</text>
+    <text x="12" y="127" font-size="11" fill="#334155">LICENSE: GNU GPL v3.0</text>
+    <text x="252" y="127" font-size="11" fill="#334155">SHEET: 2 OF 2</text>
+  </g>
+</svg>

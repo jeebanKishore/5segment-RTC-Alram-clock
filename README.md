@@ -49,6 +49,21 @@ A bare-metal, interrupt-driven Casio-style 4-button alarm clock built on the **A
 
 ![Hardware Schematic](docs/schematic.svg)
 
+### Power Bus & Battery Charging (`TP4056` + `18650` + `MT3608`)
+
+![Power Bus Schematic](docs/power-bus.svg)
+
+#### Why This Power-Path Architecture?
+
+1. **Dual Schottky OR-ing (`D1` + `D2`) Prevents False `TP4056` Termination Lockout**
+   A bare `TP4056` cannot distinguish between battery charging current and system load current. If the `MT3608` and LED display drew power directly from `TP4056 OUT+` while charging, the load current would keep the `TP4056` above its `C/10` termination threshold—holding the 18650 at `4.2 V` indefinitely. By OR-ing `V_USB` through **`D1`** (`~4.6–4.7 V` after Schottky drop) and `TP4056 OUT+` through **`D2`** (`<= 4.2 V`), `D1` naturally reverse-biases `D2` whenever USB is connected. The clock runs off USB while the `TP4056` sees *only* cell current and terminates cleanly; unplugging USB lets `D2` take over instantaneously with zero brownout.
+2. **Protected `TP4056` (`DW01A` + `FS8205A`) Guards the 18650**
+   A boost converter (`MT3608`) will keep drawing increasing current as cell voltage drops. Routing the 18650 through the `TP4056` protection MOSFETs enforces over-discharge, over-charge, and short-circuit cutoffs.
+3. **`MT3608` Derated to `4.8 V` `V_BUS`**
+   Setting the boost output to `4.8 V` instead of `5.0–5.2 V` gives safe voltage headroom for the `ATmega328P` (`16 MHz`), `DS3231`, and `ULN2003A` while reducing LED thermal dissipation and battery current draw—staying squarely inside the `t7` self-test pass band (`4.50 V – 5.50 V`, reading `U  48`).
+4. **Upstream `100 kΩ / 100 kΩ (1/8 W)` USB Sense on `A7`**
+   Tapping `V_USB` *before* `D1` guarantees an unambiguous `~2.5 V` (`~512` ADC) when USB is plugged in and `0 V` the instant it is removed (isolated from the battery/boost rail). Using `100 kΩ` resistors limits divider bleed on USB to `25 µA` (`~0.125 mW` per resistor, well below `1/8 W`) and `0 µA` on battery.
+
 ### MCU Pin Mapping
 
 | Arduino Pin | AVR Port/Bit | Function | External Driver / Interface | Active State / Notes |
